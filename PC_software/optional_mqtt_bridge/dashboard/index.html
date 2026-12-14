@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Chamber run</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="titlebar">
+    <h1>Chamber run <span id="session" class="session"></span></h1>
+    <div class="links" id="links" aria-live="polite"></div>
+    <button id="sound" type="button" class="btn">Turn on alarm sound</button>
+  </div>
+  <div id="banner" class="banner" role="alert" hidden></div>
+  <div class="tiles" id="tiles"></div>
+  <section class="ops" aria-label="Tell the lab laptop">
+    <div class="ops-row">
+      <span class="ops-k">Sensors</span>
+      <button type="button" class="btn" data-cmd="sensors_on">I switched them on</button>
+      <button type="button" class="btn" data-cmd="sensors_off">I switched them off</button>
+      <span class="ops-v" id="ops-sensors"></span>
+    </div>
+    <div class="ops-row">
+      <span class="ops-k">You</span>
+      <button type="button" class="btn" data-cmd="present">At the lab</button>
+      <button type="button" class="btn" data-cmd="away">Away</button>
+      <span class="ops-v" id="ops-present"></span>
+    </div>
+    <div class="ops-row" id="ops-pass-row">
+      <span class="ops-k">Passphrase</span>
+      <input type="password" id="ops-pass" autocomplete="off" placeholder="the one in operator_pass.txt">
+      <button type="button" class="btn" id="ops-save">Save on this device</button>
+    </div>
+    <p class="ops-msg" id="ops-msg" aria-live="polite"></p>
+    <p class="note">These buttons only record what you tell the lab laptop (for the sequencer and the run's notes). Nothing here can control the rig.</p>
+  </section>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Readings</h2>
+      <div class="range" role="group" aria-label="Time range">
+        <button type="button" data-r="7200" aria-pressed="true">2 h</button>
+        <button type="button" data-r="21600" aria-pressed="false">6 h</button>
+        <button type="button" data-r="43200" aria-pressed="false">12 h</button>
+      </div>
+    </div>
+    <div class="charts">
+      <figure class="chart" id="c-temp">
+        <figcaption><b>Temperature</b><span class="sub">°C · dashed line = setpoint · shaded = settling</span></figcaption>
+        <div class="plot" role="img" aria-label="Chamber temperature over time"></div>
+      </figure>
+      <figure class="chart" id="c-rh">
+        <figcaption><b>Relative humidity</b><span class="sub">%RH · dashed line = setpoint (none when RH is free)</span></figcaption>
+        <div class="plot" role="img" aria-label="Chamber relative humidity over time"></div>
+      </figure>
+      <figure class="chart" id="c-mos">
+        <figcaption><b>Sensor voltages</b><span class="sub">V</span></figcaption>
+        <div class="legend" id="lg-mos"></div>
+        <div class="plot" role="img" aria-label="The four sensor voltages over time"></div>
+      </figure>
+      <figure class="chart" id="c-heat">
+        <figcaption><b>Sensor heater</b><span class="sub">V · dashed line = setpoint</span></figcaption>
+        <div class="plot" role="img" aria-label="Sensor heater voltage over time"></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="panel" id="ramp-panel">
+    <div class="panel-head">
+      <h2>Last ramp <span id="ramp-id" class="session"></span></h2>
+      <span class="sub" id="ramp-when"></span>
+    </div>
+    <p class="note" id="ramp-empty">No ramp yet. The heater ramp (4.0 to 5.0 V in 0.1 V steps) shows here after each one.</p>
+    <div class="steps" id="steps" aria-label="Step check"></div>
+    <div class="charts">
+      <figure class="chart" id="c-ramp-hv">
+        <figcaption><b>Heater voltage per row</b><span class="sub">V · dashed line = target level · rows −5 to −1 are the clean rows</span></figcaption>
+        <div class="plot" role="img" aria-label="Heater voltage during the last ramp"></div>
+      </figure>
+      <figure class="chart" id="c-ramp-mos">
+        <figcaption><b>Sensors during the ramp</b><span class="sub">relative to their 5 clean rows</span></figcaption>
+        <div class="legend" id="lg-ramp"></div>
+        <div class="plot" role="img" aria-label="Sensor response during the last ramp"></div>
+      </figure>
+      <figure class="chart" id="c-ramp-rh" hidden>
+        <figcaption><b>RH during the sample-mimic ramp</b><span class="sub">%RH · dashed line = the planned rise (the gas readings' shape)</span></figcaption>
+        <div class="plot" role="img" aria-label="Humidity during the sample-mimic ramp"></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="panel two">
+    <div>
+      <h2>Conditions</h2>
+      <div class="tablewrap"><table id="conds"></table></div>
+      <p class="note" id="zero"></p>
+    </div>
+    <div>
+      <h2>Latest values</h2>
+      <div class="tablewrap"><table id="latest"></table></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Events</h2>
+    <ol id="events" class="events"></ol>
+  </section>
+</main>
+
+<footer id="foot"></footer>
+
+<script src="config.js"></script>
+<script src="vendor/mqtt-5.15.1.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

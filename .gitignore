@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Logged runs (data stays out of the repository)
+PC_software/runs/
+runs/
+*.csv
+
+# Secrets and per-machine settings of the optional bridge
+PC_software/optional_mqtt_bridge/bridge_config.json
+PC_software/optional_mqtt_bridge/operator_pass.txt
+.vercel/
+
+# Arduino build output and editors
+build/
+*.hex
+*.elf
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*

@@ -1,0 +1,7 @@
+* text=auto
+*.ino text eol=lf
+*.py  text eol=lf
+*.md  text eol=lf
+*.png binary
+*.pdf binary
+*.docx binary

@@ -1,0 +1,37 @@
+name: build
+
+on: [push, pull_request]
+
+jobs:
+  arduino:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - fqbn: arduino:avr:mega
+            sketches: |
+              - Stage1_fixed_heater/stage1_chamber_mega
+              - Stage2_stepped_heater/stage2_chamber_mega
+          - fqbn: arduino:avr:uno
+            sketches: |
+              - Stage1_fixed_heater/stage1_mos_uno
+              - Stage2_stepped_heater/stage2_mos_uno
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/compile-sketches@v1
+        with:
+          fqbn: ${{ matrix.fqbn }}
+          sketch-paths: ${{ matrix.sketches }}
+          libraries: |
+            - name: Sensirion I2C SHT3x
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r PC_software/requirements.txt paho-mqtt==2.1.0
+      - run: python -m py_compile PC_software/run_logger.py PC_software/optional_mqtt_bridge/mqtt_bridge.py
+      - run: python PC_software/run_logger.py --help
